@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MangoLand — Fruit & Cultivar Tracker</title>
+  <style>
+    :root {
+      --bg: #fbf8f1;
+      --surface: #ffffff;
+      --surface-subtle: #f5efe3;
+      --ink: #1b221a;
+      --muted: #5d675b;
+      --border: #e6dcc8;
+      --accent: #ea8c00;
+      --accent-strong: #c96f00;
+      --accent-soft: #fff2d6;
+      --leaf: #1f7a4c;
+      --leaf-soft: #e2f5ea;
+      --danger: #b91c1c;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow: 0 10px 30px rgba(27, 34, 26, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(234, 140, 0, 0.09), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(31, 122, 76, 0.07), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(251, 248, 241, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #ffb703, #ea8c00);
+      box-shadow: 0 4px 12px rgba(234, 140, 0, 0.25);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid rgba(234, 140, 0, 0.22);
+    }
+
+    nav {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    nav button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      transition: all 0.18s ease;
+    }
+
+    nav button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(27, 34, 26, 0.08);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 22px 18px 80px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    h2 { margin: 0 0 4px; font-size: 1.15rem; letter-spacing: -0.015em; }
+    h3 { margin: 0 0 10px; font-size: 0.98rem; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 0.94rem;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(234, 140, 0, 0.16);
+    }
+
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed #d6c8ae;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      margin-bottom: 12px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .preview-img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .ai-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-strong); }
+    .btn-secondary {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 8px;
+      font-size: 0.8rem;
+    }
+    .btn-ghost:hover { color: var(--danger); }
+
+    .fact-card {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #fffdf7, #fff7e6);
+      border: 1px solid #f2dfb5;
+    }
+
+    .fact-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .chip {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .kpi {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .kpi-label { font-size: 0.74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 1.35rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
+
+    .progress-track {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin: 8px 0 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--leaf));
+      transition: width 0.3s ease;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 220px;
+      display: block;
+      overflow: visible;
+    }
+
+    .bar-group { cursor: pointer; }
+    .bar-rect { transition: opacity 0.15s ease, filter 0.15s ease; }
+    .bar-group:hover .bar-rect { filter: brightness(0.95); }
+
+    .chart-detail {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .weekly-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .log-list { display: grid; }
+    .log-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-item img {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .log-body { flex: 1; min-width: 0; }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .variety-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .variety-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(27, 34, 26, 0.07);
+    }
+
+    .variety-card img {
+      width: 100%;
+      height: 142px;
+      object-fit: cover;
+      background: var(--accent-soft);
+    }
+
+    .variety-body { padding: 12px; display: grid; gap: 6px; }
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--leaf-soft);
+      color: var(--leaf);
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🥭</div>
+        <span>MangoLand</span>
+        <span class="badge">Local MVP</span>
+      </div>
+      <nav aria-label="Primary navigation">
+        <button id="tab-log" class="active" onclick="switchTab('log')">Log &amp; Goals</button>
+        <button id="tab-catalog" onclick="switchTab('catalog')">Catalog</button>
+        <button id="tab-history" onclick="switchTab('history')">History &amp; Export</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- LOG & GOALS -->
+    <section id="view-log" class="grid-main">
+      <div class="card">
+        <h2>Log a Fruit Photo</h2>
+        <p class="muted" style="margin:0 0 14px;">Snap or drop a picture, confirm the cultivar and weight, and save.</p>
+
+        <div class="dropzone" id="dropzone">
+          <input id="photoInput" type="file" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" />
+          <div style="font-weight:700;">Tap to capture or drop a fruit photo</div>
+          <div class="muted">Supports iPhone camera, photo library, and image files</div>
+        </div>
+
+        <img id="photoPreview" class="preview-img hidden" alt="Selected fruit preview" />
+
+        <div class="ai-banner">
+          <span id="aiStatus">Ready for photo recognition (pluggable preview hook active).</span>
+          <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.8rem;" onclick="simulateAiGuess()">Re-guess</button>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="varietySelect">Variety</label>
+            <select id="varietySelect" onchange="renderFactCard()"></select>
+          </div>
+          <div>
+            <label for="gramsInput">Weight (g)</label>
+            <input id="gramsInput" type="number" min="1" value="180" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label for="logNotes">Notes</label>
+          <input id="logNotes" type="text" placeholder="e.g., chilled, sliced with lime" />
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" onclick="saveLog()">Save Log</button>
+          <button type="button" class="btn btn-secondary" onclick="clearDraftPhoto()">Clear Photo</button>
+        </div>
+
+        <div id="factCard" class="fact-card"></div>
+      </div>
+
+      <div style="display:grid; gap:18px;">
+        <div class="card">
+          <h2>Daily Intake Goal</h2>
+          <p class="muted" style="margin:0 0 12px;">Set a personal target for combined fruit and optional vegetables.</p>
+
+          <div class="row">
+            <div>
+              <label for="goalPreset">Target Preset</label>
+              <select id="goalPreset" onchange="applyGoalPreset()">
+                <option value="250">250 g / day</option>
+                <option value="350">350 g / day</option>
+                <option value="400" selected>400 g / day</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+            <div>
+              <label for="dailyGoalInput">Goal (g)</label>
+              <input id="dailyGoalInput" type="number" min="50" step="10" value="400" onchange="saveGoal()" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label for="otherVegGrams">Other Vegetables Today (g)</label>
+            <input id="otherVegGrams" type="number" min="0" value="0" onchange="saveOtherVeg()" />
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.92rem;">
+            <span id="progressLabel">0 g / 400 g</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi">
+              <div class="kpi-label">Fruit Today</div>
+              <div id="fruitToday" class="kpi-value">0 g</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Remaining</div>
+              <div id="remainingToday" class="kpi-value">400 g</div>
+            </div>
+          </div>
+
+          <h3>Today’s Logs</h3>
+          <div id="recentLogs" class="log-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="chart-header">
+            <div>
+              <h2>7-Day Fruit &amp; Variety</h2>
+              <div class="muted">Bars show fruit grams; badges show unique cultivars logged.</div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:var(--accent);"></i>Fruit (g)</span>
+              <span><i class="legend-dot" style="background:var(--leaf);"></i>Goal line</span>
+            </div>
+          </div>
+
+          <svg id="weeklyChart" class="chart-svg" viewBox="0 0 560 220" role="img" aria-label="7-day fruit intake and cultivar variety bar chart"></svg>
+
+          <div id="chartDetail" class="chart-detail">
+            <span>Select or hover a bar to inspect that day.</span>
+          </div>
+
+          <div id="weeklyChips" class="weekly-chips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATALOG -->
+    <section id="view-catalog" class="card hidden">
+      <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:end; margin-bottom:16px;">
+        <div>
+          <h2>Mango Variety Catalog</h2>
+          <div class="muted">Seeded varieties plus photos you contribute on this device.</div>
+        </div>
+        <input id="catalogSearch" type="search" placeholder="Search name or region..." style="max-width:280px;" oninput="renderCatalog()" />
+      </div>
+
+      <div class="card" style="background:var(--surface-subtle); box-shadow:none; margin-bottom:18px;">
+        <h3>Contribute a Variety or Photo</h3>
+        <div class="row">
+          <div>
+            <label for="newVarName">Variety Name</label>
+            <input id="newVarName" type="text" placeholder="e.g., Apple Mango" />
+          </div>
+          <div>
+            <label for="newVarRegion">Origin / Region</label>
+            <input id="newVarRegion" type="text" placeholder="e.g., Machakos / East Africa" />
+          </div>
+          <div>
+            <label for="newVarPhoto">Photo</label>
+            <input id="newVarPhoto" type="file" accept="image/*" />
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="addCatalogVariety()">Add to Catalog</button>
+      </div>
+
+      <div id="catalogGrid" class="catalog-grid"></div>
+    </section>
+
+    <!-- HISTORY & EXPORT -->
+    <section id="view-history" class="card hidden">
+      <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <h2>History &amp; Backup</h2>
+          <div class="muted">Stored locally until accounts and cloud sync are added.</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" onclick="exportJson()">Export JSON</button>
+          <button type="button" class="btn btn-secondary" onclick="clearAllData()">Reset Local Data</button>
+        </div>
+      </div>
+      <div id="allLogs" class="log-list"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "mangoland_mvp_v2";
+
+    function svgMangoDataUri(bg, accent) {
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='240' viewBox='0 0 400 240'>
+        <rect width='400' height='240' fill='${bg}'/>
+        <ellipse cx='205' cy='125' rx='78' ry='56' transform='rotate(-22 205 125)' fill='${accent}'/>
+        <path d='M255 72 Q285 45 305 62 Q280 86 255 72 Z' fill='#1f7a4c'/>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_VARIETIES = [
+      {
+        id: "alphonso", name: "Alphonso", region: "India (Maharashtra)", isUser: false,
+        photo: svgMangoDataUri("#fff2d6", "#ea8c00"),
+        fiberG: 1.8, vitC: "Vitamin C", minerals: "Potassium, Copper", compounds: "Mangiferin, Beta-carotene",
+        benefit: "Supports antioxidant defense, digestion, and everyday immunity."
+      },
+      {
+        id: "kent", name: "Kent", region: "Global / Americas", isUser: false,
+        photo: svgMangoDataUri("#ffedd5", "#ea580c"),
+        fiberG: 1.6, vitC: "Vitamin C", minerals: "Potassium, Magnesium", compounds: "Carotenoids, Quercetin",
+        benefit: "Low-fiber flesh with polyphenols that complement a balanced diet."
+      },
+      {
+        id: "tommy-atkins", name: "Tommy Atkins", region: "Florida / Export", isUser: false,
+        photo: svgMangoDataUri("#fee2e2", "#dc2626"),
+        fiberG: 1.7, vitC: "Vitamin C", minerals: "Potassium, Folate", compounds: "Anthocyanins, Mangiferin",
+        benefit: "Pairs natural carbohydrates with fiber to support steady fullness."
+      },
+      {
+        id: "keitt", name: "Keitt", region: "Late-Season Global", isUser: false,
+        photo: svgMangoDataUri("#e2f5ea", "#65a30d"),
+        fiberG: 1.9, vitC: "Vitamin C", minerals: "Potassium, Vitamin E", compounds: "Lutein, Polyphenols",
+        benefit: "Late-harvest cultivar rich in carotenoids and dietary fiber."
+      },
+      {
+        id: "ngowe", name: "Ngowe", region: "East Africa", isUser: false,
+        photo: svgMangoDataUri("#fef9c3", "#eab308"),
+        fiberG: 1.8, vitC: "Vitamin C", minerals: "Potassium, Iron", compounds: "Mangiferin, Flavonoids",
+        benefit: "Aromatic cultivar offering vitamin C and plant bioactives."
+      },
+      {
+        id: "nam-dok-mai", name: "Nam Dok Mai", region: "Thailand", isUser: false,
+        photo: svgMangoDataUri("#fef3c7", "#facc15"),
+        fiberG: 1.5, vitC: "Vitamin C", minerals: "Potassium, Folate", compounds: "Beta-carotene, Phenolics",
+        benefit: "Sweet, low-fiber flesh; pairing with nuts or yogurt helps moderate response."
+      }
+    ];
+
+    function dateKeyOffset(offsetDays) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function todayKey() {
+      return dateKeyOffset(0);
+    }
+
+    function formatShortDay(key) {
+      const [y, m, d] = key.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString(undefined, { weekday: "short" });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return {
+          goalGrams: 400,
+          userIdStub: null,
+          vegByDate: {},
+          varieties: DEFAULT_VARIETIES,
+          logs: []
+        };
+      }
+      const parsed = JSON.parse(raw);
+      return {
+        goalGrams: Number(parsed.goalGrams) || 400,
+        userIdStub: null,
+        vegByDate: parsed.vegByDate || {},
+        varieties: parsed.varieties?.length ? parsed.varieties : DEFAULT_VARIETIES,
+        logs: parsed.logs || []
+      };
+    }
+
+    let state = loadState();
+    let currentPhotoDataUrl = "";
+    let selectedChartKey = todayKey();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function switchTab(tab) {
+      ["log", "catalog", "history"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "catalog") renderCatalog();
+      if (tab === "history") renderAllLogs();
+    }
+
+    function populateVarietySelect(selectedId) {
+      const sel = document.getElementById("varietySelect");
+      sel.innerHTML = state.varieties
+        .map(v => `<option value="${v.id}">${v.name} — ${v.region}</option>`)
+        .join("");
+      if (selectedId) sel.value = selectedId;
+      renderFactCard();
+    }
+
+    function renderFactCard() {
+      const v = state.varieties.find(x => x.id === document.getElementById("varietySelect").value) || state.varieties[0];
+      if (!v) return;
+      document.getElementById("factCard").innerHTML = `
+        <div style="font-weight:800; font-size:0.95rem;">${v.name} Highlights</div>
+        <div class="fact-meta">
+          <span class="chip">Fiber: ~${v.fiberG} g/100 g</span>
+          <span class="chip">${v.vitC}</span>
+          <span class="chip">${v.minerals}</span>
+          <span class="chip">${v.compounds}</span>
+        </div>
+        <div class="muted">${v.benefit}</div>
+      `;
+    }
+
+    function readFileAsDataUrl(file, cb) {
+      const reader = new FileReader();
+      reader.onload = () => cb(reader.result);
+      reader.readAsDataURL(file);
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      readFileAsDataUrl(file, url => {
+        currentPhotoDataUrl = url;
+        const img = document.getElementById("photoPreview");
+        img.src = url;
+        img.classList.remove("hidden");
+        simulateAiGuess();
+      });
+    }
+
+    function clearDraftPhoto() {
+      currentPhotoDataUrl = "";
+      document.getElementById("photoInput").value = "";
+      const img = document.getElementById("photoPreview");
+      img.src = "";
+      img.classList.add("hidden");
+      document.getElementById("aiStatus").textContent = "Ready for photo recognition (pluggable preview hook active).";
+    }
+
+    function simulateAiGuess() {
+      const pick = state.varieties[Math.floor(Math.random() * state.varieties.length)];
+      const confidence = Math.round((74 + Math.random() * 22));
+      const estGrams = Math.round((140 + Math.random() * 140) / 10) * 10;
+      document.getElementById("varietySelect").value = pick.id;
+      document.getElementById("gramsInput").value = estGrams;
+      document.getElementById("aiStatus").textContent =
+        `Suggested: ${pick.name} (${confidence}% match, ~${estGrams} g)`;
+      renderFactCard();
+    }
+
+    function syncGoalControls() {
+      const goal = Number(state.goalGrams) || 400;
+      document.getElementById("dailyGoalInput").value = goal;
+      const preset = document.getElementById("goalPreset");
+      preset.value = ["250", "350", "400"].includes(String(goal)) ? String(goal) : "custom";
+    }
+
+    function applyGoalPreset() {
+      const val = document.getElementById("goalPreset").value;
+      if (val !== "custom") {
+        state.goalGrams = Number(val);
+        document.getElementById("dailyGoalInput").value = state.goalGrams;
+        saveState();
+        renderProgress();
+        renderWeeklyChart();
+      }
+    }
+
+    function saveGoal() {
+      const g = Math.max(50, Number(document.getElementById("dailyGoalInput").value || 400));
+      state.goalGrams = g;
+      syncGoalControls();
+      saveState();
+      renderProgress();
+      renderWeeklyChart();
+    }
+
+    function saveOtherVeg() {
+      const g = Math.max(0, Number(document.getElementById("otherVegGrams").value || 0));
+      state.vegByDate[todayKey()] = g;
+      saveState();
+      renderProgress();
+      renderWeeklyChart();
+    }
+
+    function saveLog() {
+      const varietyId = document.getElementById("varietySelect").value;
+      const grams = Math.max(1, Number(document.getElementById("gramsInput").value || 0));
+      const notes = document.getElementById("logNotes").value.trim();
+      const variety = state.varieties.find(v => v.id === varietyId);
+
+      state.logs.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        date: todayKey(),
+        varietyId,
+        varietyName: variety?.name || "Mango",
+        grams,
+        notes,
+        photo: currentPhotoDataUrl || variety?.photo || svgMangoDataUri("#fff2d6", "#ea8c00")
+      });
+
+      document.getElementById("logNotes").value = "";
+      selectedChartKey = todayKey();
+      saveState();
+      renderProgress();
+      renderRecentLogs();
+      renderWeeklyChart();
+      renderAllLogs();
+      showToast(`Saved ${variety?.name || "Mango"} (${grams} g)`);
+    }
+
+    function deleteLog(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      saveState();
+      renderProgress();
+      renderRecentLogs();
+      renderWeeklyChart();
+      renderAllLogs();
+      showToast("Log removed");
+    }
+
+    function renderProgress() {
+      const key = todayKey();
+      const goal = Number(state.goalGrams) || 400;
+      const fruitGrams = state.logs.filter(l => l.date === key).reduce((s, l) => s + l.grams, 0);
+      const vegGrams = Number(state.vegByDate[key] || 0);
+      const total = fruitGrams + vegGrams;
+      const pct = Math.min(100, Math.round((total / goal) * 100));
+
+      document.getElementById("progressLabel").textContent = `${total} g / ${goal} g`;
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("fruitToday").textContent = `${fruitGrams} g`;
+      document.getElementById("remainingToday").textContent = `${Math.max(0, goal - total)} g`;
+    }
+
+    function getLast7DaysData() {
+      const days = [];
+      for (let i = -6; i <= 0; i++) {
+        const key = dateKeyOffset(i);
+        const dayLogs = state.logs.filter(l => l.date === key);
+        const fruitGrams = dayLogs.reduce((s, l) => s + l.grams,
